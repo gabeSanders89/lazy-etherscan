@@ -22,14 +22,26 @@ pub fn render<B: Backend>(f: &mut Frame<B>, app: &mut App, block: EBlock<H256>, 
             return;
         };
 
-    let contents = Paragraph::new(Text::from(format!(
-        "Block Height: {}",
-        block.number.unwrap()
-    )))
-    .block(detail_block.to_owned())
-    .wrap(Wrap { trim: false })
-    .alignment(Alignment::Left);
+    let lines = [
+        format!("{:<13}: {}", "Block Height", block.number.unwrap()),
+        format!("{:<13}: {}", "Block Hash", block.hash.unwrap()),
+        format!("{:<13}: {}", "Timestamp", block.time().unwrap().to_string()),
+        format!("{:<13}: {}", "Transactions ", block.transactions.len()),
+        format!("{:<13}: {}", "Size", block.size.unwrap()),
+        format!("{:<13}: {}", "Gas Used", block.gas_used),
+        format!("{:<13}: {}", "Gas Limit", block.gas_limit),
+    ];
 
-    f.render_widget(contents, detail_rect);
+    let lines = lines
+        .iter()
+        .map(|row| Line::from(Span::raw(row)))
+        .collect::<Vec<_>>();
+
+    let paragraph = Paragraph::new(lines)
+        .block(detail_block.to_owned())
+        .alignment(Alignment::Left)
+        .wrap(Wrap { trim: true });
+
+    f.render_widget(paragraph, detail_rect);
     f.render_widget(detail_block, rect);
 }
